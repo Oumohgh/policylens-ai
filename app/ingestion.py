@@ -33,8 +33,15 @@ def read_sections(path: Path, meta: Source) -> Iterator[Section]:
     yield Section(**meta.model_dump(), text=text)
 
 
-def load_documents(folder: Path) -> list[Section]:
+class CollectionError(ValueError):
+    """The directory cannot supply any usable policy evidence."""
+
+
+def load_documents(folder: Path) -> tuple[list[Section], list[str]]:
+    if not folder.is_dir():
+        raise CollectionError(f"Document directory does not exist: {folder}")
     sections = []
+    issues = []
     for path in sorted(folder.rglob("*")):
         suffix = path.suffix.lower()
         if suffix not in {".txt", ".pdf", ".md", ".markdown"} or not path.is_file():
@@ -42,9 +49,22 @@ def load_documents(folder: Path) -> list[Section]:
         source = path.relative_to(folder).as_posix()
         meta = Source(document_id=sha256(source.encode()).hexdigest(), source=source,
                       filename=path.name, file_type=suffix[1:])
-        for section in read_sections(path, meta):
-            cleaned = "\n".join(line.rstrip() for line in
-                                section.text.replace("\x00", "").splitlines()).strip()
-            if cleaned:
-                sections.append(section.model_copy(update={"text": cleaned}))
-    return sections
+        if not path.resolve().is_relative_to(folder.resolve()):
+            issues.append(f"{source}: outside document directory")
+            continue
+        try:
+            extracted = list(read_sections(path, meta))
+            if not extracted:
+                issues.append(f"{source}: empty document")
+            for section in extracted:
+                cleaned = "\n".join(line.rstrip() for line in
+                                    section.text.replace("\x00", "").splitlines()).strip()
+                if cleaned:
+                    sections.append(section.model_copy(update={"text": cleaned}))
+                else:
+                    issues.append(f"{source} (page {section.page_number}): no extractable text")
+        except Exception as exc:
+            issues.append(f"{source}: {type(exc).__name__}")
+    if not sections:
+        raise CollectionError("No usable policy text. " + " | ".join(issues))
+    return sections, issues
