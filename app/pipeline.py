@@ -2,12 +2,8 @@ from functools import partial
 
 from .context import build_context
 from .generation import Generator
-from .retrieval import Hit, Retriever, validate_question
-
-
-def render(question: str, evidence: dict[str, Hit]) -> str:
-    passages = "\n".join(f"{label}: {hit.chunk.text}" for label, hit in evidence.items())
-    return f"Select evidence labels that answer the question.\n{passages}\nQuestion: {question}"
+from .prompts import render
+from .retrieval import Retriever, validate_question
 
 
 class Pipeline:
