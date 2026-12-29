@@ -1,3 +1,4 @@
+import numpy as np
 from sentence_transformers import SentenceTransformer
 
 from .config import Settings
@@ -18,3 +19,15 @@ class Embeddings:
     def passage_tokens(self, text: str) -> int:
         return len(self.model.tokenizer.encode(self.passage_prefix + text,
                                                add_special_tokens=True))
+
+    def passages(self, texts: list[str]) -> np.ndarray:
+        return self.model.encode([self.passage_prefix + text for text in texts],
+                                 batch_size=self.batch_size, normalize_embeddings=True,
+                                 convert_to_numpy=True, show_progress_bar=False)
+
+    def query(self, question: str) -> np.ndarray:
+        value = self.query_prefix + question
+        if len(self.model.tokenizer.encode(value)) > self.max_length:
+            raise ValueError("Question exceeds embedding token limit")
+        return self.model.encode([value], normalize_embeddings=True, convert_to_numpy=True,
+                                 show_progress_bar=False)
