@@ -31,7 +31,12 @@ def terms(text: str) -> set[str]:
 
 def covers(facet: str, passage: str) -> bool:
     wanted = terms(facet)
-    shared = wanted & terms(passage)
+    available = terms(passage)
+    scoped_terms = {"parental", "maternity", "paternity", "sick", "study", "contractor",
+                    "intern", "unpaid", "paid", "maladie", "maternite", "paternite"}
+    if wanted & scoped_terms - available:
+        return False
+    shared = wanted & available
     if not shared or len(shared) / len(wanted) < 0.45:
         return False
     if re.search(r"\b(how many|how much|combien)\b", folded(facet)):
