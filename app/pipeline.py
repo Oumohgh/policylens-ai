@@ -7,7 +7,7 @@ from .guardrails import coverage, eligible, french
 from .hr import CONDITION, EXCEPTION, FINE_PRINT, clauses, conflicting, simplify
 from .prompts import render
 from .retrieval import Retriever, validate_question
-from .schemas import EvidenceSource, Response
+from .schemas import EvidenceSource, Response, Trace
 
 
 class Pipeline:
@@ -26,12 +26,15 @@ class Pipeline:
         refusal = ("Les documents disponibles ne permettent pas de répondre." if french(question)
                    else "The available policies do not establish an answer.")
         conflicts = conflicting(context.included)
+        ids = {h.chunk.chunk_id for h in context.included.values()}
+        trace = [Trace(source=h.chunk.source, page=h.chunk.page_number, chunk_id=h.chunk.chunk_id,
+                       similarity_score=h.score, included=h.chunk.chunk_id in ids) for h in hits]
         chosen = conflicts
         if context.included and not conflicts:
             chosen = selected_evidence(self.generator.generate(context.prompt), context.included)
         if not chosen:
             return Response(question=question, status="insufficient_evidence", answer=refusal,
-                            missing_information=missing or [question])
+                            missing_information=missing or [question], retrieval=trace)
         _, missing = coverage(question, list(chosen.values()))
         answer = "\n".join(f"{h.chunk.text} [{label}]" for label, h in chosen.items())
         if mode == "simplify":
@@ -47,5 +50,5 @@ class Pipeline:
             answer = message + "\n" + answer
         return Response(question=question, status=status,
                         answer=answer, sources=sources, missing_information=missing,
-                        conditions=clauses(chosen, CONDITION),
+                        conditions=clauses(chosen, CONDITION), retrieval=trace,
                         exceptions=clauses(chosen, EXCEPTION), fine_print=clauses(chosen, FINE_PRINT))

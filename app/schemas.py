@@ -11,9 +11,18 @@ class EvidenceSource(BaseModel):
     similarity_score: float = Field(allow_inf_nan=False)
 
 
+class Trace(BaseModel):
+    source: str
+    page: int | None
+    chunk_id: str
+    similarity_score: float
+    included: bool
+
+
 class Response(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str
+    retrieval: list[Trace] = Field(default_factory=list)
     status: Literal["answered", "partially_answered", "insufficient_evidence", "conflicting_evidence"]
     answer: str = Field(min_length=1)
     conditions: list[str] = Field(default_factory=list)
