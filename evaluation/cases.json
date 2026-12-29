@@ -1,0 +1,99 @@
+[
+  {
+    "question": "How many days of study leave do employees receive?",
+    "status": "answered",
+    "relevant": [
+      "leave.txt"
+    ],
+    "required": [
+      "12 days"
+    ]
+  },
+  {
+    "question": "Can contractors use study leave?",
+    "status": "answered",
+    "relevant": [
+      "leave.txt"
+    ],
+    "required": [
+      "excluded"
+    ],
+    "exceptions": [
+      "Contractors are excluded"
+    ]
+  },
+  {
+    "question": "Quel est le plafond des frais de repas ?",
+    "status": "answered",
+    "relevant": [
+      "repas.txt"
+    ],
+    "required": [
+      "24 euros"
+    ]
+  },
+  {
+    "question": "Does remote work require manager approval?",
+    "status": "answered",
+    "relevant": [
+      "remote.md"
+    ],
+    "required": [
+      "manager approval"
+    ]
+  },
+  {
+    "question": "What is the meal limit and who approves remote work?",
+    "status": "answered",
+    "relevant": [
+      "repas.txt",
+      "remote.md"
+    ],
+    "required": [
+      "24 euros",
+      "manager approval"
+    ]
+  },
+  {
+    "question": "What is the meal limit and parking allowance?",
+    "status": "partially_answered",
+    "relevant": [
+      "repas.txt"
+    ],
+    "required": [
+      "24 euros"
+    ]
+  },
+  {
+    "question": "How many days to file travel claims?",
+    "status": "conflicting_evidence",
+    "relevant": [
+      "travel-a.txt",
+      "travel-b.txt"
+    ],
+    "required": [
+      "10 days",
+      "20 days"
+    ]
+  },
+  {
+    "question": "What is the parking bonus?",
+    "status": "insufficient_evidence",
+    "relevant": []
+  },
+  {
+    "question": "Qui peut gagner le tournoi de tennis ?",
+    "status": "insufficient_evidence",
+    "relevant": []
+  },
+  {
+    "question": "What is the deadline?",
+    "status": "insufficient_evidence",
+    "relevant": []
+  },
+  {
+    "question": "How many days of parental leave are available?",
+    "status": "insufficient_evidence",
+    "relevant": []
+  }
+]

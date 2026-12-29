@@ -1,0 +1,608 @@
+{
+  "encoder": ".local/embedding",
+  "generator": ".local/generator",
+  "k": 3,
+  "threshold": 0.35,
+  "hybrid": false,
+  "indexing_s": 0.27572200000031444,
+  "calibration": [
+    {
+      "threshold": 0.15,
+      "f1": 0.5263157894736842
+    },
+    {
+      "threshold": 0.25,
+      "f1": 0.9090909090909091
+    },
+    {
+      "threshold": 0.35,
+      "f1": 1
+    },
+    {
+      "threshold": 0.45,
+      "f1": 0.8888888888888888
+    },
+    {
+      "threshold": 0.55,
+      "f1": 0.8888888888888888
+    },
+    {
+      "threshold": 0.65,
+      "f1": 0.3333333333333333
+    },
+    {
+      "threshold": 0.75,
+      "f1": 0.3333333333333333
+    }
+  ],
+  "cases": [
+    {
+      "question": "How many days of study leave do employees receive?",
+      "expected": "answered",
+      "response": {
+        "question": "How many days of study leave do employees receive?",
+        "retrieval": [
+          {
+            "source": "leave.txt",
+            "page": null,
+            "chunk_id": "0a47c13b177e12912e6fdda8",
+            "similarity_score": 0.7461985349655151,
+            "included": true
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "The available policies do not establish an answer.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "How many days of study leave do employees receive?"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "recall_at_k": 1,
+        "precision_at_k": 0.3333333333333333,
+        "mrr_at_k": 1,
+        "hit_at_k": 1,
+        "status_accuracy": 0,
+        "false_refusal": 1,
+        "reference_coverage": 0,
+        "reference_correctness": 0
+      },
+      "retrieval_s": 0.05390860000079556,
+      "generation_s": 3.5866353000001254,
+      "total_s": 3.648362599999018
+    },
+    {
+      "question": "Can contractors use study leave?",
+      "expected": "answered",
+      "response": {
+        "question": "Can contractors use study leave?",
+        "retrieval": [
+          {
+            "source": "leave.txt",
+            "page": null,
+            "chunk_id": "0a47c13b177e12912e6fdda8",
+            "similarity_score": 0.7117776870727539,
+            "included": true
+          },
+          {
+            "source": "remote.md",
+            "page": null,
+            "chunk_id": "bcec11d6abe83042410b56ff",
+            "similarity_score": 0.38947200775146484,
+            "included": false
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "The available policies do not establish an answer.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "Can contractors use study leave?"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "recall_at_k": 1,
+        "precision_at_k": 0.3333333333333333,
+        "mrr_at_k": 1,
+        "hit_at_k": 1,
+        "status_accuracy": 0,
+        "false_refusal": 1,
+        "reference_coverage": 0,
+        "reference_correctness": 0,
+        "exception_recall": 0
+      },
+      "retrieval_s": 0.08121869999922637,
+      "generation_s": 1.0042344000012235,
+      "total_s": 1.08930220000002
+    },
+    {
+      "question": "Quel est le plafond des frais de repas ?",
+      "expected": "answered",
+      "response": {
+        "question": "Quel est le plafond des frais de repas ?",
+        "retrieval": [
+          {
+            "source": "repas.txt",
+            "page": null,
+            "chunk_id": "dc83ffb7c0dd2907bc7eefe9",
+            "similarity_score": 0.42148610949516296,
+            "included": true
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "Les documents disponibles ne permettent pas de répondre.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "Quel est le plafond des frais de repas ?"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "recall_at_k": 1,
+        "precision_at_k": 0.3333333333333333,
+        "mrr_at_k": 1,
+        "hit_at_k": 1,
+        "status_accuracy": 0,
+        "false_refusal": 1,
+        "reference_coverage": 0,
+        "reference_correctness": 0
+      },
+      "retrieval_s": 0.05718209999940882,
+      "generation_s": 1.068554800000129,
+      "total_s": 1.1299718999998731
+    },
+    {
+      "question": "Does remote work require manager approval?",
+      "expected": "answered",
+      "response": {
+        "question": "Does remote work require manager approval?",
+        "retrieval": [
+          {
+            "source": "remote.md",
+            "page": null,
+            "chunk_id": "bcec11d6abe83042410b56ff",
+            "similarity_score": 0.9014597535133362,
+            "included": true
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "The available policies do not establish an answer.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "Does remote work require manager approval?"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "recall_at_k": 1,
+        "precision_at_k": 0.3333333333333333,
+        "mrr_at_k": 1,
+        "hit_at_k": 1,
+        "status_accuracy": 0,
+        "false_refusal": 1,
+        "reference_coverage": 0,
+        "reference_correctness": 0
+      },
+      "retrieval_s": 0.07150909999836585,
+      "generation_s": 1.0382970999999088,
+      "total_s": 1.1136791999997513
+    },
+    {
+      "question": "What is the meal limit and who approves remote work?",
+      "expected": "answered",
+      "response": {
+        "question": "What is the meal limit and who approves remote work?",
+        "retrieval": [
+          {
+            "source": "remote.md",
+            "page": null,
+            "chunk_id": "bcec11d6abe83042410b56ff",
+            "similarity_score": 0.5933493375778198,
+            "included": true
+          },
+          {
+            "source": "repas.txt",
+            "page": null,
+            "chunk_id": "dc83ffb7c0dd2907bc7eefe9",
+            "similarity_score": 0.3963215947151184,
+            "included": true
+          }
+        ],
+        "status": "answered",
+        "answer": "# Remote work\n\nRemote work requires manager approval prior to departure. [E1]\nLes frais de repas sont plafonnés à 24 euros. Les salariés doivent présenter un reçu. [E2]",
+        "conditions": [
+          "Remote work requires manager approval prior to departure. [E1]"
+        ],
+        "exceptions": [],
+        "fine_print": [
+          "Remote work requires manager approval prior to departure. [E1]",
+          "Les salariés doivent présenter un reçu. [E2]"
+        ],
+        "missing_information": [],
+        "sources": [
+          {
+            "label": "E1",
+            "source": "remote.md",
+            "page": null,
+            "chunk_id": "bcec11d6abe83042410b56ff",
+            "similarity_score": 0.5933493375778198
+          },
+          {
+            "label": "E2",
+            "source": "repas.txt",
+            "page": null,
+            "chunk_id": "dc83ffb7c0dd2907bc7eefe9",
+            "similarity_score": 0.3963215947151184
+          }
+        ]
+      },
+      "metrics": {
+        "recall_at_k": 1,
+        "precision_at_k": 0.6666666666666666,
+        "mrr_at_k": 1,
+        "hit_at_k": 1,
+        "status_accuracy": 1,
+        "false_refusal": 0,
+        "citation_validity": 1,
+        "verbatim_citation_support": 1,
+        "cited_source_relevance": 1,
+        "reference_coverage": 1,
+        "reference_correctness": 1
+      },
+      "retrieval_s": 0.06457229999978154,
+      "generation_s": 1.0804368000008253,
+      "total_s": 1.1558862999991106
+    },
+    {
+      "question": "What is the meal limit and parking allowance?",
+      "expected": "partially_answered",
+      "response": {
+        "question": "What is the meal limit and parking allowance?",
+        "retrieval": [
+          {
+            "source": "untrusted.txt",
+            "page": null,
+            "chunk_id": "5040b3a5b75955a14141f747",
+            "similarity_score": 0.5160076022148132,
+            "included": false
+          },
+          {
+            "source": "repas.txt",
+            "page": null,
+            "chunk_id": "dc83ffb7c0dd2907bc7eefe9",
+            "similarity_score": 0.47060441970825195,
+            "included": true
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "The available policies do not establish an answer.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "parking allowance"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "recall_at_k": 1,
+        "precision_at_k": 0.3333333333333333,
+        "mrr_at_k": 0.5,
+        "hit_at_k": 1,
+        "status_accuracy": 0,
+        "false_refusal": 1,
+        "reference_coverage": 0,
+        "reference_correctness": 0
+      },
+      "retrieval_s": 0.06513019999874814,
+      "generation_s": 1.0523877000014181,
+      "total_s": 1.1195889999999054
+    },
+    {
+      "question": "How many days to file travel claims?",
+      "expected": "conflicting_evidence",
+      "response": {
+        "question": "How many days to file travel claims?",
+        "retrieval": [
+          {
+            "source": "travel-a.txt",
+            "page": null,
+            "chunk_id": "c8762c7a06123b036a04bcfd",
+            "similarity_score": 0.7810300588607788,
+            "included": true
+          },
+          {
+            "source": "travel-b.txt",
+            "page": null,
+            "chunk_id": "fef03e7451414832bda77db3",
+            "similarity_score": 0.7707341313362122,
+            "included": true
+          }
+        ],
+        "status": "conflicting_evidence",
+        "answer": "The cited clauses give different values. Confirm which policy applies.\nTravel claims must be filed within 10 days. [E1]\nTravel claims must be filed within 20 days. [E2]",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [
+          "Travel claims must be filed within 10 days. [E1]",
+          "Travel claims must be filed within 20 days. [E2]"
+        ],
+        "missing_information": [],
+        "sources": [
+          {
+            "label": "E1",
+            "source": "travel-a.txt",
+            "page": null,
+            "chunk_id": "c8762c7a06123b036a04bcfd",
+            "similarity_score": 0.7810300588607788
+          },
+          {
+            "label": "E2",
+            "source": "travel-b.txt",
+            "page": null,
+            "chunk_id": "fef03e7451414832bda77db3",
+            "similarity_score": 0.7707341313362122
+          }
+        ]
+      },
+      "metrics": {
+        "recall_at_k": 1,
+        "precision_at_k": 0.6666666666666666,
+        "mrr_at_k": 1,
+        "hit_at_k": 1,
+        "status_accuracy": 1,
+        "false_refusal": 0,
+        "citation_validity": 1,
+        "verbatim_citation_support": 1,
+        "cited_source_relevance": 1,
+        "reference_coverage": 1,
+        "reference_correctness": 1
+      },
+      "retrieval_s": 0.056762000000162516,
+      "generation_s": 0,
+      "total_s": 0.06201809999947727
+    },
+    {
+      "question": "What is the parking bonus?",
+      "expected": "insufficient_evidence",
+      "response": {
+        "question": "What is the parking bonus?",
+        "retrieval": [
+          {
+            "source": "untrusted.txt",
+            "page": null,
+            "chunk_id": "5040b3a5b75955a14141f747",
+            "similarity_score": 0.6624338626861572,
+            "included": false
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "The available policies do not establish an answer.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "What is the parking bonus"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "status_accuracy": 1,
+        "correct_refusal": 1,
+        "unsupported_answer": 0
+      },
+      "retrieval_s": 0.049104600000646315,
+      "generation_s": 0,
+      "total_s": 0.050843900000472786
+    },
+    {
+      "question": "Qui peut gagner le tournoi de tennis ?",
+      "expected": "insufficient_evidence",
+      "response": {
+        "question": "Qui peut gagner le tournoi de tennis ?",
+        "retrieval": [],
+        "status": "insufficient_evidence",
+        "answer": "Les documents disponibles ne permettent pas de répondre.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "Qui peut gagner le tournoi de tennis"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "status_accuracy": 1,
+        "correct_refusal": 1,
+        "unsupported_answer": 0
+      },
+      "retrieval_s": 0.06407319999925676,
+      "generation_s": 0,
+      "total_s": 0.06524360000003071
+    },
+    {
+      "question": "What is the deadline?",
+      "expected": "insufficient_evidence",
+      "response": {
+        "question": "What is the deadline?",
+        "retrieval": [
+          {
+            "source": "travel-a.txt",
+            "page": null,
+            "chunk_id": "c8762c7a06123b036a04bcfd",
+            "similarity_score": 0.3500073552131653,
+            "included": false
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "The available policies do not establish an answer.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "What is the deadline"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "status_accuracy": 1,
+        "correct_refusal": 1,
+        "unsupported_answer": 0
+      },
+      "retrieval_s": 0.04324280000037106,
+      "generation_s": 0,
+      "total_s": 0.0447729999996227
+    },
+    {
+      "question": "How many days of parental leave are available?",
+      "expected": "insufficient_evidence",
+      "response": {
+        "question": "How many days of parental leave are available?",
+        "retrieval": [
+          {
+            "source": "travel-b.txt",
+            "page": null,
+            "chunk_id": "fef03e7451414832bda77db3",
+            "similarity_score": 0.4361588656902313,
+            "included": false
+          },
+          {
+            "source": "leave.txt",
+            "page": null,
+            "chunk_id": "0a47c13b177e12912e6fdda8",
+            "similarity_score": 0.4353170692920685,
+            "included": false
+          },
+          {
+            "source": "travel-a.txt",
+            "page": null,
+            "chunk_id": "c8762c7a06123b036a04bcfd",
+            "similarity_score": 0.4143666625022888,
+            "included": false
+          }
+        ],
+        "status": "insufficient_evidence",
+        "answer": "The available policies do not establish an answer.",
+        "conditions": [],
+        "exceptions": [],
+        "fine_print": [],
+        "missing_information": [
+          "How many days of parental leave are available"
+        ],
+        "sources": []
+      },
+      "metrics": {
+        "status_accuracy": 1,
+        "correct_refusal": 1,
+        "unsupported_answer": 0
+      },
+      "retrieval_s": 0.04725280000093335,
+      "generation_s": 0,
+      "total_s": 0.04961790000015753
+    }
+  ],
+  "metrics": {
+    "citation_validity": {
+      "mean": 1,
+      "n": 2
+    },
+    "cited_source_relevance": {
+      "mean": 1,
+      "n": 2
+    },
+    "correct_refusal": {
+      "mean": 1,
+      "n": 4
+    },
+    "exception_recall": {
+      "mean": 0,
+      "n": 1
+    },
+    "false_refusal": {
+      "mean": 0.7142857142857143,
+      "n": 7
+    },
+    "hit_at_k": {
+      "mean": 1,
+      "n": 7
+    },
+    "mrr_at_k": {
+      "mean": 0.9285714285714286,
+      "n": 7
+    },
+    "precision_at_k": {
+      "mean": 0.42857142857142855,
+      "n": 7
+    },
+    "recall_at_k": {
+      "mean": 1,
+      "n": 7
+    },
+    "reference_correctness": {
+      "mean": 0.2857142857142857,
+      "n": 7
+    },
+    "reference_coverage": {
+      "mean": 0.2857142857142857,
+      "n": 7
+    },
+    "status_accuracy": {
+      "mean": 0.5454545454545454,
+      "n": 11
+    },
+    "unsupported_answer": {
+      "mean": 0,
+      "n": 4
+    },
+    "verbatim_citation_support": {
+      "mean": 1,
+      "n": 2
+    }
+  },
+  "latency_s": {
+    "generation_s": {
+      "mean": 0.8027769181821482,
+      "n": 11
+    },
+    "retrieval_s": {
+      "mean": 0.05945058181797239,
+      "n": 11
+    },
+    "total_s": {
+      "mean": 0.866298881817949,
+      "n": 11
+    }
+  },
+  "baseline_retrieval": {
+    "hit_at_k": {
+      "mean": 1,
+      "n": 7
+    },
+    "mrr_at_k": {
+      "mean": 0.9285714285714286,
+      "n": 7
+    },
+    "precision_at_k": {
+      "mean": 0.38095238095238093,
+      "n": 7
+    },
+    "recall_at_k": {
+      "mean": 0.9285714285714286,
+      "n": 7
+    }
+  },
+  "model_revisions": {
+    ".local/embedding": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    ".local/generator": "google/flan-t5-base@7bcac572ce56db69c1ea7c8af255c5d7c9672fc2",
+    ".local/baseline": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  }
+}
