@@ -38,4 +38,16 @@ class Retriever:
             if key not in seen:
                 hits.append(Hit(chunk, score))
                 seen.add(key)
-        return hits[:self.settings.top_k]
+        seeds = hits[:self.settings.top_k]
+        if self.settings.neighbors:
+            positions = {(h.chunk.document_id, h.chunk.position + offset)
+                         for h in seeds for offset in (-1, 1)}
+            selected = {h.chunk.chunk_id for h in seeds}
+            for row, chunk in enumerate(self.store.chunks):
+                if (chunk.document_id, chunk.position) in positions and chunk.chunk_id not in selected:
+                    if category is not None and chunk.policy_category != category:
+                        continue
+                    score = float(self.store.index.reconstruct(row) @ vector[0])
+                    if score >= self.settings.threshold:
+                        seeds.append(Hit(chunk, score, neighbor=True))
+        return seeds
