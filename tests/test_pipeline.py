@@ -73,6 +73,12 @@ def test_conflict_requires_matching_scope():
     assert not covers("How many days of parental leave?", "Study leave lasts 12 days.")
 
 
+def test_terminal_punctuation_does_not_relax_citation_checks():
+    evidence = [hit("Study leave requires approval.")]
+    assert pipeline(evidence, "E1.").ask("Study leave?").status == "answered"
+    assert pipeline(evidence, "E1, E9.").ask("Study leave?").status == "insufficient_evidence"
+
+
 def test_schema_requires_evidence():
     with pytest.raises(ValidationError):
         Response(question="When?", status="answered", answer="Tomorrow")
@@ -99,10 +105,18 @@ def test_cached_encoder_and_generator():
     import os
     if os.getenv("POLICYLENS_MODEL_TESTS") != "1":
         pytest.skip("Enable explicitly with prepared model resources")
-    from app.embeddings import Embeddings
-    from app.generation import LocalGenerator
-    settings = Settings.from_env()
-    encoder = Embeddings(settings)
-    assert encoder.query("Congés").shape == (1, encoder.dimension)
-    generator = LocalGenerator(settings)
-    assert generator.generate("Translate to French: hello").strip()
+    # Exercise the real CLI in its own process, as end users do. On Windows,
+    # FAISS operations in earlier mock tests may already have started another OpenMP runtime.
+    import json
+    import subprocess
+    import sys
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as storage:
+        env = {**os.environ, "POLICYLENS_STORAGE": storage,
+               "POLICYLENS_DOCUMENTS": "evaluation/policies"}
+        run = subprocess.run([sys.executable, "-m", "app.main", "ask", "What is the meal limit?"],
+                             env=env, capture_output=True, text=True, encoding="utf-8",
+                             check=True, timeout=180)
+        output = Response.model_validate(json.loads(run.stdout))
+        assert output.status == "answered" and "24 euros" in output.answer

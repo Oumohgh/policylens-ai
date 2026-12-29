@@ -81,6 +81,8 @@ Open [hrBot.ipynb](hrBot.ipynb) in a Jupyter-compatible editor using the project
 
 ## Tests and evaluation
 
+After removing an example label that FLAN copied and accepting a terminal period, the revised pipeline returned the expected status on all 11 fictional questions. It retrieved every annotated source at top three and correctly refused all four unsupported questions. The same questions informed this correction, so this is a regression result. [Revised run](evaluation/results/revised.json)
+
 ```powershell
 python -m pytest -q -m "not models"
 $env:POLICYLENS_MODEL_TESTS = "1"
