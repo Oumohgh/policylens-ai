@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+
+from .records import Chunk
 from .config import Settings
 from .vector_store import VectorStore
 
@@ -6,6 +9,13 @@ def validate_question(question: str) -> str:
     if not isinstance(question, str) or not question.strip() or len(question) > 4000:
         raise ValueError("Enter a question containing 1 to 4000 characters")
     return question.strip()
+
+
+@dataclass(frozen=True)
+class Hit:
+    chunk: Chunk
+    score: float
+    neighbor: bool = False
 
 
 class Retriever:
@@ -21,4 +31,11 @@ class Retriever:
         matches = [(self.store.chunks[row], score) for row, score in rows
                    if score >= self.settings.threshold and
                    (category is None or self.store.chunks[row].policy_category == category)]
-        return matches[:self.settings.top_k]
+        seen = set()
+        hits = []
+        for chunk, score in matches:
+            key = (chunk.document_id, chunk.page_number, chunk.section_title, chunk.text)
+            if key not in seen:
+                hits.append(Hit(chunk, score))
+                seen.add(key)
+        return hits[:self.settings.top_k]
