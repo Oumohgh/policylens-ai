@@ -46,3 +46,12 @@ class VectorStore:
             os.replace(temp, path)
         finally:
             temp.unlink(missing_ok=True)
+
+    @classmethod
+    def load(cls, path: Path, signature: str) -> "VectorStore":
+        with np.load(path, allow_pickle=False) as archive:
+            metadata = json.loads(archive["metadata"].tobytes())
+            if metadata["version"] != 1 or signature != metadata["signature"]:
+                raise StoreError("Stale index")
+            chunks = [Chunk.model_validate(item) for item in metadata["chunks"]]
+            return cls(chunks, archive["vectors"])
