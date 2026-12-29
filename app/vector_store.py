@@ -1,3 +1,6 @@
+import json
+import os
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 import faiss
@@ -29,3 +32,17 @@ class VectorStore:
         faiss.normalize_L2(query)
         scores, ids = self.index.search(query, min(k, self.index.ntotal))
         return [(int(row), float(score)) for row, score in zip(ids[0], scores[0])]
+
+    def save(self, path: Path, signature: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        metadata = json.dumps({"signature": signature, "version": 1,
+                               "chunks": [c.model_dump() for c in self.chunks]})
+        with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+            temp = Path(stream.name)
+        try:
+            with temp.open("wb") as stream:
+                np.savez(stream, vectors=self.index.reconstruct_n(0, self.index.ntotal),
+                         metadata=np.frombuffer(metadata.encode(), dtype=np.uint8))
+            os.replace(temp, path)
+        finally:
+            temp.unlink(missing_ok=True)
