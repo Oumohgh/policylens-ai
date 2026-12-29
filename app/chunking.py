@@ -30,6 +30,8 @@ def units(text: str, fits: Callable[[str], bool], level: int = 0) -> Iterator[st
 
 
 def windows(text: str, count: Callable[[str], int], size: int, overlap: int) -> Iterator[str]:
+    if size <= 0 or overlap < 0 or overlap >= size:
+        raise ValueError("Expected size > overlap >= 0")
     current: list[str] = []
     for part in units(text, lambda value: count(value) <= size):
         if current and count("".join(current) + part) > size:
@@ -44,11 +46,15 @@ def windows(text: str, count: Callable[[str], int], size: int, overlap: int) -> 
 def make_chunks(sections: list[Section], count: Callable[[str], int],
                 size: int, overlap: int) -> list[Chunk]:
     chunks = []
+    seen = set()
     positions: Counter[str] = Counter()
     for section in sections:
         metadata = section.model_dump(exclude={"text"})
         for passage in windows(section.text, count, size, overlap):
             identity = json.dumps([metadata, passage], sort_keys=True).encode()
+            if not passage or identity in seen:
+                continue
+            seen.add(identity)
             chunks.append(Chunk(**metadata, text=passage, position=positions[section.document_id],
                                 chunk_id=sha256(identity).hexdigest()[:24]))
             positions[section.document_id] += 1
