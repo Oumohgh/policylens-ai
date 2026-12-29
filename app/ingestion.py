@@ -42,5 +42,9 @@ def load_documents(folder: Path) -> list[Section]:
         source = path.relative_to(folder).as_posix()
         meta = Source(document_id=sha256(source.encode()).hexdigest(), source=source,
                       filename=path.name, file_type=suffix[1:])
-        sections.extend(read_sections(path, meta))
+        for section in read_sections(path, meta):
+            cleaned = "\n".join(line.rstrip() for line in
+                                section.text.replace("\x00", "").splitlines()).strip()
+            if cleaned:
+                sections.append(section.model_copy(update={"text": cleaned}))
     return sections
