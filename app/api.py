@@ -1,16 +1,20 @@
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from .config import Settings
+from .generation import GenerationError
 from .pipeline import Pipeline
 from .schemas import Response, Trace
 
 
 class Question(BaseModel):
-    question: str
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    question: str = Field(min_length=1, max_length=4000)
     mode: Literal["ask", "simplify"] = "ask"
 
 
@@ -26,6 +30,15 @@ def create_app(pipeline: Pipeline | None = None) -> FastAPI:
         del app.state.pipeline
 
     api = FastAPI(title="PolicyLens AI", lifespan=lifespan)
+
+    @api.exception_handler(RequestValidationError)
+    @api.exception_handler(ValueError)
+    async def invalid_request(request: Request, exc: Exception):
+        return JSONResponse(status_code=422, content={"detail": "Invalid question or token budget"})
+
+    @api.exception_handler(GenerationError)
+    async def provider_failure(request: Request, exc: Exception):
+        return JSONResponse(status_code=503, content={"detail": "Generation provider unavailable"})
 
     @api.get("/health")
     def health():
