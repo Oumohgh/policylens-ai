@@ -18,6 +18,12 @@ def read_sections(path: Path, meta: Source) -> Iterator[Section]:
     if meta.file_type in {"md", "markdown"}:
         import re
 
+        front = re.match(r"\A---\s*\n(.*?)\n---(?:\n|$)", text, re.S)
+        if front:
+            category = re.search(r"^policy_category:[ \t]*([^\n]+)$", front[1], re.M)
+            if category:
+                meta = meta.model_copy(update={"policy_category": category[1].strip().strip("'\"")})
+            text = text[front.end():]
         title = None
         lines = []
         for line in text.splitlines():
