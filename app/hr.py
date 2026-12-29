@@ -3,6 +3,16 @@ from .guardrails import folded
 from .retrieval import Hit
 
 
+def simplify(clause: str) -> str:
+    replacements = {"prior to": "before", "in the event that": "if",
+                    "subsequent to": "after", "in order to": "to",
+                    "préalablement à": "avant", "dans le cas où": "si",
+                    "afin de": "pour"}
+    for term, replacement in replacements.items():
+        clause = re.sub(r"\b" + term + r"\b", replacement, clause, flags=re.I)
+    return clause
+
+
 def clauses(chosen: dict[str, Hit], pattern: str) -> list[str]:
     results = []
     for label, hit in chosen.items():

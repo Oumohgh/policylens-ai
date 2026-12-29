@@ -4,7 +4,7 @@ from .citations import selected_evidence
 from .context import build_context
 from .generation import Generator
 from .guardrails import coverage, eligible, french
-from .hr import CONDITION, EXCEPTION, FINE_PRINT, clauses
+from .hr import CONDITION, EXCEPTION, FINE_PRINT, clauses, simplify
 from .prompts import render
 from .retrieval import Retriever, validate_question
 from .schemas import EvidenceSource, Response
@@ -15,7 +15,9 @@ class Pipeline:
         self.retriever = retriever
         self.generator = generator
 
-    def ask(self, question: str) -> Response:
+    def ask(self, question: str, mode: str = "ask") -> Response:
+        if mode not in {"ask", "simplify"}:
+            raise ValueError("Unknown operation")
         question = validate_question(question)
         hits = self.retriever.search(question)
         supported, missing = coverage(question, [h for h in hits if eligible(h)])
@@ -31,6 +33,8 @@ class Pipeline:
                             missing_information=missing or [question])
         _, missing = coverage(question, list(chosen.values()))
         answer = "\n".join(f"{h.chunk.text} [{label}]" for label, h in chosen.items())
+        if mode == "simplify":
+            answer = "\n".join(f"{simplify(h.chunk.text)} [{label}]" for label, h in chosen.items())
         sources = [EvidenceSource(label=label, source=h.chunk.source, page=h.chunk.page_number,
                                   chunk_id=h.chunk.chunk_id, similarity_score=h.score)
                    for label, h in chosen.items()]
