@@ -14,7 +14,11 @@ class Retriever:
         self.encoder = encoder
         self.settings = settings
 
-    def search(self, question: str):
+    def search(self, question: str, category: str | None = None):
         vector = self.encoder.query(validate_question(question))
-        rows = self.store.search(vector, self.settings.top_k)
-        return [(self.store.chunks[row], score) for row, score in rows]
+        limit = len(self.store.chunks) if category else self.settings.top_k
+        rows = self.store.search(vector, limit)
+        matches = [(self.store.chunks[row], score) for row, score in rows
+                   if score >= self.settings.threshold and
+                   (category is None or self.store.chunks[row].policy_category == category)]
+        return matches[:self.settings.top_k]
