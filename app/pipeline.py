@@ -2,6 +2,7 @@ from functools import partial
 
 from .context import build_context
 from .generation import Generator
+from .guardrails import coverage, french
 from .prompts import render
 from .retrieval import Retriever, validate_question
 
@@ -14,6 +15,12 @@ class Pipeline:
     def ask(self, question: str):
         question = validate_question(question)
         hits = self.retriever.search(question)
-        context = build_context(hits, partial(render, question), self.generator.tokens,
+        supported, missing = coverage(question, hits)
+        context = build_context(supported, partial(render, question), self.generator.tokens,
                                 self.generator.input_limit)
-        return self.generator.generate(context.prompt) if context.included else ""
+        refusal = ("Les documents disponibles ne permettent pas de répondre." if french(question)
+                   else "The available policies do not establish an answer.")
+        if not context.included:
+            return {"question": question, "status": "insufficient_evidence", "answer": refusal,
+                    "missing_information": missing or [question]}
+        return self.generator.generate(context.prompt)
