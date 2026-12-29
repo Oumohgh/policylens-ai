@@ -20,6 +20,8 @@ class VectorStore:
             raise StoreError("Expected one vector for each nonempty chunk collection")
         if not np.isfinite(vectors).all() or np.any(np.linalg.norm(vectors, axis=1) == 0):
             raise StoreError("Invalid embedding values")
+        if vectors.shape[1] == 0 or len({c.chunk_id for c in chunks}) != len(chunks):
+            raise StoreError("Invalid dimension or duplicate chunk identifiers")
         self.chunks = tuple(chunks)
         self.index = faiss.IndexFlatIP(vectors.shape[1])
         faiss.normalize_L2(vectors)
@@ -29,6 +31,8 @@ class VectorStore:
         query = np.array(vector, dtype=np.float32, order="C", copy=True)
         if query.shape != (1, self.index.d) or k < 1:
             raise StoreError("Invalid query shape or top-k")
+        if not np.isfinite(query).all() or not np.any(query):
+            raise StoreError("Invalid query embedding")
         faiss.normalize_L2(query)
         scores, ids = self.index.search(query, min(k, self.index.ntotal))
         return [(int(row), float(score)) for row, score in zip(ids[0], scores[0])]

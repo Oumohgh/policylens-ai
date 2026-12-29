@@ -23,5 +23,7 @@ def prepare_index(settings: Settings, encoder, rebuild: bool = False):
         except (ValueError, OSError, EOFError, KeyError, BadZipFile):
             pass
     store = VectorStore(chunks, encoder.passages([c.text for c in chunks]))
+    if store.index.d != encoder.dimension:
+        raise ValueError("Passage embedding dimension differs from encoder")
     store.save(path, signature)
     return store, issues
