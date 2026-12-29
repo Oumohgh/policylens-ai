@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from .lexical import BM25
 from .records import Chunk
 from .config import Settings
 from .vector_store import VectorStore
@@ -23,11 +24,19 @@ class Retriever:
         self.store = store
         self.encoder = encoder
         self.settings = settings
+        self.lexical = BM25([c.text for c in store.chunks]) if settings.hybrid else None
 
     def search(self, question: str, category: str | None = None):
         vector = self.encoder.query(validate_question(question))
-        limit = len(self.store.chunks) if category else self.settings.top_k
+        limit = len(self.store.chunks) if category or self.lexical else self.settings.top_k
         rows = self.store.search(vector, limit)
+        if self.lexical:
+            lexical = self.lexical.rank(question)
+            dense = {row: rank for rank, (row, _) in enumerate(rows, 1)}
+            def fused(item):
+                row = item[0]
+                return 1 / (60 + dense[row]) + (1 / (60 + lexical[row]) if row in lexical else 0)
+            rows.sort(key=fused, reverse=True)
         matches = [(self.store.chunks[row], score) for row, score in rows
                    if score >= self.settings.threshold and
                    (category is None or self.store.chunks[row].policy_category == category)]
