@@ -22,3 +22,16 @@ def units(text: str, fits: Callable[[str], bool], level: int = 0) -> Iterator[st
         yield from units(text[mid:], fits, level)
     else:
         raise ValueError("A single character exceeds the model token budget")
+
+
+def windows(text: str, count: Callable[[str], int], size: int, overlap: int) -> Iterator[str]:
+    current: list[str] = []
+    for part in units(text, lambda value: count(value) <= size):
+        if current and count("".join(current) + part) > size:
+            yield "".join(current).strip()
+            while current and (count("".join(current)) > overlap or
+                               count("".join(current) + part) > size):
+                current.pop(0)
+        current.append(part)
+    if current:
+        yield "".join(current).strip()
