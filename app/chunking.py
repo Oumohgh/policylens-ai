@@ -1,4 +1,9 @@
 import re
+import json
+from hashlib import sha256
+from collections import Counter
+
+from .records import Chunk, Section
 from collections.abc import Callable, Iterator
 
 
@@ -35,3 +40,16 @@ def windows(text: str, count: Callable[[str], int], size: int, overlap: int) -> 
         current.append(part)
     if current:
         yield "".join(current).strip()
+
+def make_chunks(sections: list[Section], count: Callable[[str], int],
+                size: int, overlap: int) -> list[Chunk]:
+    chunks = []
+    positions: Counter[str] = Counter()
+    for section in sections:
+        metadata = section.model_dump(exclude={"text"})
+        for passage in windows(section.text, count, size, overlap):
+            identity = json.dumps([metadata, passage], sort_keys=True).encode()
+            chunks.append(Chunk(**metadata, text=passage, position=positions[section.document_id],
+                                chunk_id=sha256(identity).hexdigest()[:24]))
+            positions[section.document_id] += 1
+    return chunks
