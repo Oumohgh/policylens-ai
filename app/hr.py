@@ -3,6 +3,28 @@ from .guardrails import folded
 from .retrieval import Hit
 
 
+def conflicting(included: dict[str, Hit]) -> dict[str, Hit]:
+    """Conservative candidate pairs. Keep dates, employee scope and exceptions in the key."""
+    seen = {}
+    conflicts = {}
+    for label, hit in included.items():
+        text = folded(hit.chunk.text)
+        # Ignore Markdown titles when matching the body, compare explicit headings separately.
+        body = "\n".join(line for line in text.splitlines() if not line.startswith("#"))
+        amounts = list(re.finditer(r"\b\d+(?:[.,]\d+)?(?=\s*(?:days?|jours?|euros?|usd|hours?|heures?)\b)", body))
+        if len(amounts) != 1:
+            continue
+        amount = amounts[0]
+        frame = body[:amount.start()] + "<value>" + body[amount.end():]
+        key = (hit.chunk.section_title, hit.chunk.policy_category, frame.strip())
+        for previous, value, doc in seen.get(key, []):
+            if value != amount.group() and doc != hit.chunk.document_id:
+                conflicts[previous] = included[previous]
+                conflicts[label] = hit
+        seen.setdefault(key, []).append((label, amount.group(), hit.chunk.document_id))
+    return conflicts
+
+
 def simplify(clause: str) -> str:
     replacements = {"prior to": "before", "in the event that": "if",
                     "subsequent to": "after", "in order to": "to",
