@@ -48,6 +48,9 @@ class Pipeline:
             message = ("Les clauses citées indiquent des valeurs différentes." if french(question)
                        else "The cited clauses give different values. Confirm which policy applies.")
             answer = message + "\n" + answer
+        if not conflicts:
+            intro = "Selon les clauses citées" if french(question) else "The cited policies state"
+            answer = f"{intro}\n{answer}"
         return Response(question=question, status=status,
                         answer=answer, sources=sources, missing_information=missing,
                         conditions=clauses(chosen, CONDITION), retrieval=trace,
