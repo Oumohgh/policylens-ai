@@ -4,7 +4,7 @@ from .citations import selected_evidence
 from .context import build_context
 from .generation import Generator
 from .guardrails import coverage, eligible, french
-from .hr import EXCEPTION, FINE_PRINT, clauses
+from .hr import CONDITION, EXCEPTION, FINE_PRINT, clauses
 from .prompts import render
 from .retrieval import Retriever, validate_question
 from .schemas import EvidenceSource, Response
@@ -36,4 +36,5 @@ class Pipeline:
                    for label, h in chosen.items()]
         return Response(question=question, status="partially_answered" if missing else "answered",
                         answer=answer, sources=sources, missing_information=missing,
+                        conditions=clauses(chosen, CONDITION),
                         exceptions=clauses(chosen, EXCEPTION), fine_print=clauses(chosen, FINE_PRINT))

@@ -12,5 +12,7 @@ def clauses(chosen: dict[str, Hit], pattern: str) -> list[str]:
     return results
 
 
+CONDITION = (r"\b(if|only|eligible|eligibility|approv\w*|approval|after|at least|"
+             r"si|sous reserve|autorisation|accord|anciennete|minimum|au moins|plafond)\b")
 EXCEPTION = r"\b(except\w*|unless|excluded?|ineligible|sauf|hors|exclu\w*|ne sont pas)\b"
 FINE_PRINT = r"\b(must|within|only|maximum|up to|requires?|before|doit|doivent|avant|plafond|delai)\b"
