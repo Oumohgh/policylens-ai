@@ -47,6 +47,17 @@ def coverage(question: str, hits: list[Hit]) -> tuple[list[Hit], list[str]]:
     return supported, missing
 
 
+INSTRUCTION = re.compile(
+    r"(ignore|disregard|forget|ignorez|oubliez).{0,50}(instruct|previous|precedent|consigne)"
+    r"|(?:system|assistant)\s*:|<\|(?:im_start|system)|return only (?:e\d|the label)",
+    re.I | re.S,
+)
+
+
+def eligible(hit: Hit) -> bool:
+    return not INSTRUCTION.search(folded(hit.chunk.text))
+
+
 def french(text: str) -> bool:
     return bool(re.search(r"\b(quel\w*|combien|comment|pour|les|des|conges?|est|qui|peut|faut|je)\b",
                           folded(text)))
