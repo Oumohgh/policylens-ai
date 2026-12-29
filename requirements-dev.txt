@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==8.3.5
+httpx==0.28.1
+nbclient==0.10.2
+ipykernel==6.29.5
