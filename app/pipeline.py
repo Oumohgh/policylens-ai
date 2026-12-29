@@ -6,6 +6,7 @@ from .generation import Generator
 from .guardrails import coverage, eligible, french
 from .prompts import render
 from .retrieval import Retriever, validate_question
+from .schemas import EvidenceSource, Response
 
 
 class Pipeline:
@@ -13,7 +14,7 @@ class Pipeline:
         self.retriever = retriever
         self.generator = generator
 
-    def ask(self, question: str):
+    def ask(self, question: str) -> Response:
         question = validate_question(question)
         hits = self.retriever.search(question)
         supported, missing = coverage(question, [h for h in hits if eligible(h)])
@@ -25,9 +26,12 @@ class Pipeline:
         if context.included:
             chosen = selected_evidence(self.generator.generate(context.prompt), context.included)
         if not chosen:
-            return {"question": question, "status": "insufficient_evidence", "answer": refusal,
-                    "missing_information": missing or [question]}
+            return Response(question=question, status="insufficient_evidence", answer=refusal,
+                            missing_information=missing or [question])
         _, missing = coverage(question, list(chosen.values()))
         answer = "\n".join(f"{h.chunk.text} [{label}]" for label, h in chosen.items())
-        return {"question": question, "status": "partially_answered" if missing else "answered",
-                "answer": answer, "missing_information": missing}
+        sources = [EvidenceSource(label=label, source=h.chunk.source, page=h.chunk.page_number,
+                                  chunk_id=h.chunk.chunk_id, similarity_score=h.score)
+                   for label, h in chosen.items()]
+        return Response(question=question, status="partially_answered" if missing else "answered",
+                        answer=answer, sources=sources, missing_information=missing)
