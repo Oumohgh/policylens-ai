@@ -91,7 +91,7 @@ $env:POLICYLENS_TOP_K = "3"
 python -m evaluation.run --calibration evaluation/calibration.json --baseline-model sentence-transformers/all-MiniLM-L6-v2 --out evaluation/runs/report.json
 ```
 
-The comparison uses the same passages and questions, with the original English encoder and unfiltered dense ranking as a retrieval baseline. It isolates a retrieval configuration comparison rather than re-running the original notebook's generation. Calibration selects the best passage-level F1 on six separate development questions. The test fixture has 11 questions and six fictional documents. Ground-truth snippets are checked against the source text before scoring.
+The comparison uses the same passages and questions, with the original English encoder and unfiltered dense ranking as a retrieval baseline. It isolates a retrieval configuration comparison rather than re-running the original notebook's generation. Calibration selects the best passage-level F1 on six separate development questions. The runner rejects exact normalized question overlap between the calibration and evaluation sets; paraphrased duplicates still require manual review. The test fixture has 11 questions and six fictional documents. Ground-truth snippets are checked against the source text before scoring.
 
 | Metric | Original encoder baseline | Multilingual pipeline |
 | --- | ---: | ---: |
