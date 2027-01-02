@@ -12,6 +12,7 @@ from app.indexing import prepare_index
 from app.pipeline import Pipeline
 from app.retrieval import Retriever
 from .answers import answer_metrics
+from .case_validation import validate_disjoint_questions
 from .metrics import macro, retrieval_metrics
 
 HERE = Path(__file__).parent
@@ -62,6 +63,9 @@ def calibrate(store, encoder, settings, cases):
 
 def run(args):
     cases = read_cases(args.cases)
+    calibration_cases = read_cases(args.calibration) if args.calibration else None
+    if calibration_cases is not None:
+        validate_disjoint_questions(cases, calibration_cases)
     base = Settings.from_env().model_copy(update={"documents": args.documents})
     with TemporaryDirectory() as directory:
         settings = base.model_copy(update={"storage": Path(directory)})
@@ -78,8 +82,8 @@ def run(args):
                    for term in row.get("required", []) + row.get("exceptions", [])):
                 raise ValueError("Reference annotation absent from its source")
         threshold, curve = base.threshold, []
-        if args.calibration:
-            threshold, curve = calibrate(store, encoder, settings, read_cases(args.calibration))
+        if calibration_cases is not None:
+            threshold, curve = calibrate(store, encoder, settings, calibration_cases)
         settings = settings.model_copy(update={"threshold": threshold})
         retriever = Timed(Retriever(store, encoder, settings))
         generator = Timed(LocalGenerator(settings))
