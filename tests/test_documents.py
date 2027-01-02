@@ -1,4 +1,6 @@
 from pathlib import Path
+import json
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -105,3 +107,39 @@ def test_markdown_fenced_examples_preserve_section_metadata(tmp_path, fence):
     assert [section.section_title for section in sections] == ["Setup for C#", "Actual heading"]
     assert "## Still not a heading" in sections[0].text
     assert sections[1].text.endswith("Use verified settings.")
+
+@pytest.mark.parametrize("malformed", [None, [], {"version": 1, "chunks": None}])
+def test_invalid_archive_metadata_is_rejected(tmp_path, malformed):
+    path = tmp_path / "index.npz"
+    np.savez(path, metadata=np.frombuffer(json.dumps(malformed).encode(), dtype=np.uint8),
+             vectors=np.eye(2))
+    with pytest.raises(StoreError, match="Invalid index metadata"):
+        VectorStore.load(path, "signature")
+
+
+def test_wrong_archive_type_is_rejected(tmp_path):
+    path = tmp_path / "index.npz"
+    with path.open("wb") as handle:
+        np.save(handle, np.eye(2))
+    with pytest.raises(StoreError, match="Invalid index archive"):
+        VectorStore.load(path, "signature")
+
+
+def test_index_rebuilt_after_metadata_corruption(tmp_path):
+    from app.config import Settings
+    from app.indexing import prepare_index
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "policy.txt").write_text("Meals require a receipt.", encoding="utf-8")
+    storage = tmp_path / "index"
+    storage.mkdir()
+    np.savez(storage / "index.npz", metadata=np.frombuffer(b"null", dtype=np.uint8),
+             vectors=np.eye(2))
+    encoder = SimpleNamespace(name="fixture", dimension=2, max_length=100,
+                              passage_tokens=len,
+                              passages=lambda texts: np.array([[1., 0.]] * len(texts)))
+    store, issues = prepare_index(Settings(documents=docs, storage=storage), encoder)
+    assert not issues
+    assert len(store.chunks) == 1
+    assert store.chunks[0].text == "Meals require a receipt."
