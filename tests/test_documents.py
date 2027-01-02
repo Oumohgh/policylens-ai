@@ -85,3 +85,23 @@ def test_snapshot_roundtrip(tmp_path):
         restored.search(np.ones((1, 3)), 1)
     with pytest.raises(StoreError):
         VectorStore([], np.zeros((0, 2)))
+
+
+@pytest.mark.parametrize("fence", ["````", "~~~~"])
+def test_markdown_fenced_examples_preserve_section_metadata(tmp_path, fence):
+    text = (
+        "# Setup for C#\n"
+        f"{fence}python\n"
+        "# Not a policy heading\n"
+        f"{fence[:3]}\n"
+        "## Still not a heading\n"
+        f"{fence}\n"
+        "## Actual heading ###\n"
+        "Use verified settings."
+    )
+    (tmp_path / "policy.md").write_text(text, encoding="utf-8")
+    sections, issues = load_documents(tmp_path)
+    assert not issues
+    assert [section.section_title for section in sections] == ["Setup for C#", "Actual heading"]
+    assert "## Still not a heading" in sections[0].text
+    assert sections[1].text.endswith("Use verified settings.")
