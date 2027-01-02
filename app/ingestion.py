@@ -26,13 +26,28 @@ def read_sections(path: Path, meta: Source) -> Iterator[Section]:
             text = text[front.end():]
         title = None
         lines = []
+        fence = None
         for line in text.splitlines():
-            heading = re.fullmatch(r" {0,3}#{1,6}\s+(.+?)\s*#*\s*", line)
+            # Markdown examples are policy text, not actual section headings.
+            if fence:
+                if re.fullmatch(r" {0,3}" + re.escape(fence[0]) +
+                                r"{" + str(len(fence)) + r",}[ \t]*", line):
+                    fence = None
+                lines.append(line)
+                continue
+            opening = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", line)
+            if opening and (opening[1][0] != "`" or "`" not in opening[2]):
+                fence = opening[1]
+                lines.append(line)
+                continue
+            heading = re.fullmatch(r" {0,3}#{1,6}[ \t]+(.+?)[ \t]*", line)
             if heading:
                 if lines:
                     yield Section(**meta.model_copy(update={"section_title": title}).model_dump(),
                                   text="\n".join(lines))
-                title, lines = heading[1], []
+                # Only a whitespace-delimited closing hash sequence is markup.
+                title = re.sub(r"[ \t]+#+[ \t]*$", "", heading[1]).strip()
+                lines = []
             lines.append(line)
         text = "\n".join(lines)
         meta = meta.model_copy(update={"section_title": title})
