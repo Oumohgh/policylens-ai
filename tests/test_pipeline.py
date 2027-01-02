@@ -120,3 +120,25 @@ def test_cached_encoder_and_generator():
                              check=True, timeout=180)
         output = Response.model_validate(json.loads(run.stdout))
         assert output.status == "answered" and "24 euros" in output.answer
+
+
+def test_neighbor_threshold_respects_cosine_for_scaled_encoder_output():
+    chunks = [hit("First", position=0).chunk, hit("Next", position=1).chunk]
+    encoder = Mock()
+    store = VectorStore(chunks, np.array([[1, 0], [.3, .9539392]]))
+    retrieve = Retriever(store, encoder, Settings(top_k=1, threshold=.5, neighbors=True))
+    encoder.query.return_value = np.array([[10, 0]], dtype=np.float32)
+    assert [h.chunk.position for h in retrieve.search("First")] == [0]
+    encoder.query.return_value = np.array([[.1, 0]], dtype=np.float32)
+    retrieve = Retriever(store, encoder, Settings(top_k=1, threshold=.2, neighbors=True))
+    result = retrieve.search("First")
+    assert [h.chunk.position for h in result] == [0, 1]
+    assert result[1].score == pytest.approx(.3)
+
+
+def test_vector_normalization_handles_extreme_finite_float32_scales():
+    chunks = [hit("First", position=0).chunk, hit("Next", position=1).chunk]
+    store = VectorStore(chunks, np.array([[1e30, 0], [0, 1e-30]], dtype=np.float32))
+    pairs = store.search(np.array([[1e-30, 0]], dtype=np.float32), 2)
+    assert pairs[0] == (0, pytest.approx(1.0))
+    assert pairs[1] == (1, pytest.approx(0.0))

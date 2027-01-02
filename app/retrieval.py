@@ -28,7 +28,7 @@ class Retriever:
 
     def search(self, question: str, category: str | None = None):
         vector = self.encoder.query(validate_question(question))
-        limit = len(self.store.chunks) if category or self.lexical else self.settings.top_k
+        limit = len(self.store.chunks) if category or self.lexical or self.settings.neighbors else self.settings.top_k
         rows = self.store.search(vector, limit)
         if self.lexical:
             lexical = self.lexical.rank(question)
@@ -49,6 +49,7 @@ class Retriever:
                 seen.add(key)
         seeds = hits[:self.settings.top_k]
         if self.settings.neighbors:
+            cosine_scores = dict(rows)
             positions = {(h.chunk.document_id, h.chunk.position + offset)
                          for h in seeds for offset in (-1, 1)}
             selected = {h.chunk.chunk_id for h in seeds}
@@ -56,7 +57,7 @@ class Retriever:
                 if (chunk.document_id, chunk.position) in positions and chunk.chunk_id not in selected:
                     if category is not None and chunk.policy_category != category:
                         continue
-                    score = float(self.store.index.reconstruct(row) @ vector[0])
+                    score = cosine_scores[row]
                     if score >= self.settings.threshold:
                         seeds.append(Hit(chunk, score, neighbor=True))
         return seeds
