@@ -53,9 +53,14 @@ class VectorStore:
 
     @classmethod
     def load(cls, path: Path, signature: str) -> "VectorStore":
-        with np.load(path, allow_pickle=False) as archive:
+        archive = np.load(path, allow_pickle=False)
+        if isinstance(archive, np.ndarray):
+            raise StoreError("Invalid index archive")
+        with archive:
             metadata = json.loads(archive["metadata"].tobytes())
-            if metadata["version"] != 1 or signature != metadata["signature"]:
+            if not isinstance(metadata, dict) or not isinstance(metadata.get("chunks"), list):
+                raise StoreError("Invalid index metadata")
+            if metadata.get("version") != 1 or signature != metadata.get("signature"):
                 raise StoreError("Stale index")
             chunks = [Chunk.model_validate(item) for item in metadata["chunks"]]
             return cls(chunks, archive["vectors"])
