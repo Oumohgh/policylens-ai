@@ -36,9 +36,12 @@ class GroqGenerator:
                                    "Content-Type": "application/json"})
         try:
             with urlopen(request, timeout=self.settings.timeout) as response:
-                content = json.load(response)["choices"][0]["message"]["content"]
-                if not isinstance(content, str):
+                choice = json.load(response)["choices"][0]
+                if choice.get("finish_reason") != "stop":
+                    raise ValueError("Incomplete completion")
+                content = choice["message"]["content"]
+                if not isinstance(content, str) or not content.strip():
                     raise ValueError("Invalid completion")
                 return content
-        except (OSError, URLError, ValueError, KeyError, IndexError, TypeError):
+        except (OSError, URLError, ValueError, KeyError, IndexError, TypeError, AttributeError):
             raise GenerationError("External provider unavailable or invalid response") from None
